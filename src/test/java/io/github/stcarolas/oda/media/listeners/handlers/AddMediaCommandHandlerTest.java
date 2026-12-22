@@ -9,8 +9,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.opendonationassistant.media.listeners.handlers.AddMediaCommandHandler;
-import io.github.opendonationassistant.media.listeners.handlers.AddMediaCommandHandler.AddMediaRequest;
-import io.github.opendonationassistant.media.listeners.handlers.AddMediaCommandHandler.AddMediaResponse;
+import io.github.opendonationassistant.events.media.MediaRPC.AddMediaRequest;
+import io.github.opendonationassistant.events.media.MediaRPC.AddMediaResponse;
 import io.github.opendonationassistant.media.metrics.MediaMetrics;
 import io.github.opendonationassistant.media.repository.VideoData;
 import io.github.opendonationassistant.media.repository.VideoDataRepository;

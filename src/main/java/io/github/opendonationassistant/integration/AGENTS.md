@@ -1,6 +1,6 @@
 # INTEGRATION MODULE
 
-External API clients for YouTube Data v3 and VK Video.
+External API clients for YouTube Data v3, VK Video and Rutube.
 
 ## STRUCTURE
 
@@ -10,9 +10,12 @@ integration/
 │   ├── YouTube.java             # High-level facade
 │   ├── YouTubeLowLevelApi.java  # HTTP client interface (@Client)
 │   └── *.java                   # Data model records (SearchResult, Video, etc.)
-└── vk/                          # VK Video API client
-    ├── VKApi.java               # HTTP client interface (@Client)
-    └── VK.java                  # Empty (dead code)
+├── vk/                          # VK Video API client
+│   ├── VKApi.java               # HTTP client interface (@Client)
+│   └── VK.java                  # Empty (dead code)
+└── rutube/                      # Rutube public Video API client
+    ├── RutubeApi.java           # HTTP client interface (@Client)
+    └── RutubeLink.java          # URL parsing + embed URL builder
 ```
 
 ## WHERE TO LOOK
@@ -21,6 +24,7 @@ integration/
 |------|------|-------|
 | Add YouTube endpoint | `YouTube.java` | Facade methods, delegates to low-level API |
 | Add VK endpoint | `VKApi.java` | Add method to @Client interface |
+| Add Rutube endpoint | `RutubeApi.java` | Add method to @Client interface |
 | Add data model | `youtube/` | Create record with `@Serdeable` |
 | Modify HTTP client | `youtube/YouTubeLowLevelApi.java` | Micronaut @Client interface |
 
@@ -42,3 +46,4 @@ integration/
 |-----|----------|------|-------------|
 | YouTube Data v3 | `https://youtube.googleapis.com` | API key (`YOUTUBE_KEY`) | 10,000 units/day |
 | VK Video | `/method/video.getOembed` | None (public) | Unknown |
+| Rutube | `https://rutube.ru/api/video/{id}/` | None (public) | Unknown |

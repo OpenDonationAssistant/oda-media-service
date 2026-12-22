@@ -6,7 +6,9 @@ import io.github.opendonationassistant.settings.repository.MediaSettings;
 import io.github.opendonationassistant.settings.repository.MediaSettingsRepository;
 import io.micronaut.rabbitmq.annotation.Queue;
 import io.micronaut.rabbitmq.annotation.RabbitListener;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +33,8 @@ public class WidgetConfigListener {
   }
 
   @Queue(QUEUE_NAME)
-  public void listen(WidgetChangedEvent changes) {
+  @Validated
+  public void listen(@Valid WidgetChangedEvent changes) {
     final MediaSettings settings = repository.getByRecipientId(
       changes.widget().ownerId()
     );

@@ -2,6 +2,7 @@ micronaut:
   application:
     name: oda-media-service
   http.services.youtube.url: https://youtube.googleapis.com
+  http.services.rutube.url: https://rutube.ru
 flyway:
   datasources:
     default:

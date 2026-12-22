@@ -6,7 +6,7 @@
 
 ## OVERVIEW
 
-Micronaut 5 microservice for OpenDonationAssistant platform managing YouTube/VK video song requests. CQRS-like architecture with HTTP endpoints + RabbitMQ async processing. Java 25, PostgreSQL (Flyway), GraalVM native-image deployment.
+Micronaut 5 microservice for OpenDonationAssistant platform managing YouTube/VK/Rutube video song requests. CQRS-like architecture with HTTP endpoints + RabbitMQ async processing. Java 25, PostgreSQL (Flyway), GraalVM native-image deployment.
 
 ## STRUCTURE
 
@@ -17,10 +17,10 @@ oda-media-service/
 │   ├── media/                    # Core domain: video lifecycle (prepared→ready→handled)
 │   ├── playlist/                 # YouTube playlist CRUD
 │   ├── settings/                 # Per-recipient media configuration
-│   └── integration/              # External APIs (YouTube Data v3, VK Video)
+│   └── integration/              # External APIs (YouTube Data v3, VK Video, Rutube)
 ├── src/main/resources/
 │   ├── application*.yml          # Micronaut profiles (standalone, allinone)
-│   └── db/migration/V1..V10      # Flyway SQL migrations
+│   └── db/migration/V1..V11      # Flyway SQL migrations
 ├── src/test/java/                # Tests (NOTE: different package: io.github.stcarolas.oda.media)
 ├── pom.xml                       # Maven build (Micronaut parent)
 ├── Dockerfile                    # Native binary on fedora:41
@@ -34,7 +34,7 @@ oda-media-service/
 | Add new video state | `media/video/` | State pattern: PreparedVideo → ReadyVideo → HandledVideo |
 | Add HTTP endpoint | `media/commands/` or `media/` | Commands in `commands/`, queries in root |
 | Add RabbitMQ listener | `media/listeners/` | Implement handler in `listeners/handlers/` |
-| External API integration | `integration/youtube/` or `integration/vk/` | WireMock stubs in tests |
+| External API integration | `integration/youtube/`, `integration/vk/` or `integration/rutube/` | WireMock stubs in tests |
 | Database changes | `src/main/resources/db/migration/` | Flyway naming: V{N}__description.sql |
 | Add settings field | `settings/repository/` | MediaSettings entity + repository |
 | Playlist operations | `playlist/` | Commands, repository, controller pattern |
@@ -48,6 +48,7 @@ oda-media-service/
 | `PrepareVideo` | Class | `media/commands/PrepareVideo.java` | PUT `/media/video` |
 | `VideoRepository` | Class | `media/repository/VideoRepository.java` | Domain logic + persistence |
 | `YouTube` | Class | `integration/youtube/YouTube.java` | YouTube Data API client |
+| `RutubeApi` | Interface | `integration/rutube/RutubeApi.java` | Rutube public Video API client |
 | `PlaylistController` | Class | `playlist/view/PlaylistController.java` | Playlist endpoints |
 | `MediaSettingsRepository` | Class | `settings/repository/` | Settings persistence |
 

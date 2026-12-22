@@ -5,12 +5,15 @@ import io.github.opendonationassistant.events.history.event.HistoryItemEvent;
 import io.github.opendonationassistant.media.metrics.MediaMetrics;
 import io.github.opendonationassistant.media.repository.VideoRepository;
 import io.micronaut.serde.ObjectMapper;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.util.Optional;
 
 @Singleton
+@Validated
 public class HistoryItemEventHandler
   extends AbstractMessageHandler<HistoryItemEvent> {
 
@@ -29,7 +32,7 @@ public class HistoryItemEventHandler
   }
 
   @Override
-  public void handle(HistoryItemEvent event) throws IOException {
+  public void handle(@Valid HistoryItemEvent event) throws IOException {
     final var originId = event.originId();
     if (originId == null) {
       return;

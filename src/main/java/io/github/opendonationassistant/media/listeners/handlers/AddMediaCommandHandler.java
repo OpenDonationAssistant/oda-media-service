@@ -2,6 +2,8 @@ package io.github.opendonationassistant.media.listeners.handlers;
 
 import com.fasterxml.uuid.Generators;
 import io.github.opendonationassistant.commons.logging.ODALogger;
+import io.github.opendonationassistant.events.media.MediaRPC.AddMediaRequest;
+import io.github.opendonationassistant.events.media.MediaRPC.AddMediaResponse;
 import io.github.opendonationassistant.media.metrics.MediaMetrics;
 import io.github.opendonationassistant.media.repository.VideoRepository;
 import io.github.opendonationassistant.media.video.HasVideoData;
@@ -9,8 +11,9 @@ import io.github.opendonationassistant.media.video.prepared.PreparedVideo;
 import io.github.opendonationassistant.rabbit.Exchange;
 import io.micronaut.rabbitmq.annotation.Queue;
 import io.micronaut.rabbitmq.annotation.RabbitListener;
-import io.micronaut.serde.annotation.Serdeable;
+import io.micronaut.validation.Validated;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,7 +33,7 @@ public class AddMediaCommandHandler {
   );
 
   private static final Pattern VIDEO_URL_PATTERN = Pattern.compile(
-    "\\S*(?:youtu\\.?be|vkvideo\\.ru)\\S*",
+    "\\S*(?:youtu\\.?be|vkvideo\\.ru|rutube\\.ru)\\S*",
     Pattern.CASE_INSENSITIVE
   );
 
@@ -52,7 +55,8 @@ public class AddMediaCommandHandler {
   }
 
   @Queue(QUEUE_NAME)
-  public AddMediaResponse handle(AddMediaRequest request) {
+  @Validated
+  public AddMediaResponse handle(@Valid AddMediaRequest request) {
     metrics.mediaRequested(request.system());
 
     // TODO temporary
@@ -124,16 +128,4 @@ public class AddMediaCommandHandler {
     }
     return "Internal server error";
   }
-
-  @Serdeable
-  public static record AddMediaRequest(
-    String id,
-    String url,
-    String requester,
-    String recipientId,
-    String system
-  ) {}
-
-  @Serdeable
-  public static record AddMediaResponse(@Nullable String id, String message) {}
 }

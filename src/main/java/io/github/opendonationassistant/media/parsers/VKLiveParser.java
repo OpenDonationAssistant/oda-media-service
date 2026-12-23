@@ -16,6 +16,7 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.zalando.problem.Problem;
@@ -52,13 +53,13 @@ public class VKLiveParser implements VideoParser {
   }
 
   @Override
-  public Optional<PreparedVideo> parse(
+  public CompletableFuture<Optional<PreparedVideo>> parse(
     String id,
     @Nullable String url,
     String recipientId
   ) {
     if (url == null || !url.contains("vkvideo.ru")) {
-      return Optional.empty();
+      return CompletableFuture.completedFuture(Optional.empty());
     }
     final MediaSettings settings = settingsRepository.getByRecipientId(
       recipientId
@@ -71,7 +72,7 @@ public class VKLiveParser implements VideoParser {
         .build();
     }
     var originId = url.replaceAll("https://vkvideo.ru/video", "");
-    var prepared = vk
+    return vk
       .getEmbeddedInfo(Map.of("url", url, "v", "5.199"))
       .thenApply(response -> response.response())
       .thenApply(info -> {
@@ -115,7 +116,6 @@ public class VKLiveParser implements VideoParser {
           historyFacade
         )
       )
-      .join();
-    return Optional.of(prepared);
+      .thenApply(Optional::of);
   }
 }

@@ -1,7 +1,9 @@
 package io.github.stcarolas.oda.media;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
@@ -104,6 +106,29 @@ public class VideoRepositoryCreateTest {
       CompletionException.class,
       () -> repository().create("media-1", "recipient", "   ").join()
     );
+  }
+
+  @Test
+  public void createDoesNotBlockWhileParserFutureIsPending() {
+    var pending = new CompletableFuture<Optional<PreparedVideo>>();
+    VideoParser parser = (id, url, recipientId) -> pending;
+    var repository = new VideoRepository(
+      dataRepository,
+      mock(ReadyVideoNotificationSender.class),
+      mock(HistoryFacade.class),
+      List.of(parser)
+    );
+
+    var future = repository.create(
+      "media-1",
+      "recipient",
+      "https://example.com/video"
+    );
+
+    assertFalse(future.isDone());
+    var video = mock(PreparedVideo.class);
+    pending.complete(Optional.of(video));
+    assertSame(video, future.join());
   }
 
   @Test

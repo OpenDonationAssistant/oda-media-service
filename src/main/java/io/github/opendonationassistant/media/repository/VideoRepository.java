@@ -150,22 +150,38 @@ public class VideoRepository {
       "Creating video",
       Map.of("id", id, "url", url, "recipientId", recipientId)
     );
-    for (VideoParser parser : parsers) {
-      try {
-        Optional<PreparedVideo> parsed = parser.parse(id, url, recipientId);
-        if (parsed.isPresent()) {
-          return CompletableFuture.completedFuture(parsed.get());
-        }
-      } catch (RuntimeException e) {
-        return CompletableFuture.failedFuture(e);
-      }
-    }
-    return CompletableFuture.failedFuture(
-      Problem.builder()
-        .withTitle("Incorrect media")
-        .withStatus(new HttpStatusType(HttpStatus.BAD_REQUEST))
-        .withDetail("Unable to parse video")
-        .build()
+    var parsed = parsers
+      .stream()
+      .map(parser -> parse(parser, id, url, recipientId))
+      .toList();
+    return CompletableFuture.allOf(
+      parsed.toArray(CompletableFuture[]::new)
+    ).thenApply(ignored ->
+      parsed
+        .stream()
+        .map(CompletableFuture::join)
+        .flatMap(Optional::stream)
+        .findFirst()
+        .orElseThrow(() ->
+          Problem.builder()
+            .withTitle("Incorrect media")
+            .withStatus(new HttpStatusType(HttpStatus.BAD_REQUEST))
+            .withDetail("Unable to parse video")
+            .build()
+        )
     );
+  }
+
+  private CompletableFuture<Optional<PreparedVideo>> parse(
+    VideoParser parser,
+    String id,
+    String url,
+    String recipientId
+  ) {
+    try {
+      return parser.parse(id, url, recipientId);
+    } catch (RuntimeException e) {
+      return CompletableFuture.failedFuture(e);
+    }
   }
 }

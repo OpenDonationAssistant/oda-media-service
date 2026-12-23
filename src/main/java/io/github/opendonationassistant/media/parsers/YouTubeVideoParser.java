@@ -20,6 +20,7 @@ import jakarta.inject.Singleton;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
@@ -60,17 +61,17 @@ public class YouTubeVideoParser implements VideoParser {
   }
 
   @Override
-  public Optional<PreparedVideo> parse(
+  public CompletableFuture<Optional<PreparedVideo>> parse(
     String id,
     @Nullable String url,
     String recipientId
   ) {
     if (url == null || url.isBlank()) {
-      return Optional.empty();
+      return CompletableFuture.completedFuture(Optional.empty());
     }
     Matcher matcher = YOUTUBE_PATTERN.matcher(url);
     if (!matcher.matches()) {
-      return Optional.empty();
+      return CompletableFuture.completedFuture(Optional.empty());
     }
     final MediaSettings settings = settingsRepository.getByRecipientId(
       recipientId
@@ -84,7 +85,7 @@ public class YouTubeVideoParser implements VideoParser {
     }
     String videoId = matcher.group(6);
 
-    var prepared = youTube
+    return youTube
       .list(videoId)
       .thenApply(found -> {
         log.debug("YouTube video search result", Map.of("videoId", videoId));
@@ -197,8 +198,7 @@ public class YouTubeVideoParser implements VideoParser {
           parsed.duration()
         )
       )
-      .join();
-    return Optional.of(prepared);
+      .thenApply(Optional::of);
   }
 
   private record ParsedVideo(VideoData data, long duration) {}

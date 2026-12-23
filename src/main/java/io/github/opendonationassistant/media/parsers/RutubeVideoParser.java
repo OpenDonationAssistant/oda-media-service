@@ -16,6 +16,7 @@ import io.micronaut.problem.HttpStatusType;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import org.jspecify.annotations.Nullable;
 import org.zalando.problem.Problem;
 
@@ -45,13 +46,13 @@ public class RutubeVideoParser implements VideoParser {
   }
 
   @Override
-  public Optional<PreparedVideo> parse(
+  public CompletableFuture<Optional<PreparedVideo>> parse(
     String id,
     @Nullable String url,
     String recipientId
   ) {
     if (url == null || !RutubeLink.isRutubeUrl(url)) {
-      return Optional.empty();
+      return CompletableFuture.completedFuture(Optional.empty());
     }
     final MediaSettings settings = settingsRepository.getByRecipientId(
       recipientId
@@ -72,7 +73,7 @@ public class RutubeVideoParser implements VideoParser {
         .build();
     }
     var originId = parsedOriginId.get();
-    var prepared = rutube
+    return rutube
       .video(originId)
       .thenApply(response -> {
         var info = response.body();
@@ -167,8 +168,7 @@ public class RutubeVideoParser implements VideoParser {
           parsed.duration()
         )
       )
-      .join();
-    return Optional.of(prepared);
+      .thenApply(Optional::of);
   }
 
   private record ParsedVideo(VideoData data, long duration) {}

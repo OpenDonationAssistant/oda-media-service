@@ -21,6 +21,7 @@ public record MediaSettingsData(
   @MappedProperty("requests_enabled") Boolean requestsEnabled,
   @MappedProperty("youtube_enabled") Boolean youtubeEnabled,
   @MappedProperty("vkvideo_enabled") Boolean vkvideoEnabled,
+  @MappedProperty("rutube_enabled") Boolean rutubeEnabled,
   @MappedProperty("request_tooltip") String requestTooltip,
   @MappedProperty(
     value = "wordsblacklist",

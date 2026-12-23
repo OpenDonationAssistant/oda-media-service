@@ -1,9 +1,12 @@
 package io.github.stcarolas.oda.media.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.github.opendonationassistant.events.config.ConfigCommand;
 import io.github.opendonationassistant.events.config.ConfigCommandSender;
@@ -12,7 +15,9 @@ import io.github.opendonationassistant.settings.repository.MediaSettings;
 import io.github.opendonationassistant.settings.repository.MediaSettingsData;
 import io.github.opendonationassistant.settings.repository.MediaSettingsData.TARIFICATION;
 import io.github.opendonationassistant.settings.repository.MediaSettingsDataRepository;
+import io.github.opendonationassistant.settings.repository.MediaSettingsRepository;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -76,6 +81,61 @@ public class MediaSettingsTest {
     assertEquals(Boolean.TRUE, capturedCommand(SHOW_QUEUE_SIZE_KEY).value());
   }
 
+  @Test
+  public void defaultsRutubeToDisabledWhenPropertyIsAbsent() {
+    var settings = new MediaSettings(
+      repository,
+      configCommandSender,
+      data()
+    );
+
+    settings.apply(config(List.of()));
+
+    assertFalse(settings.getData().rutubeEnabled());
+  }
+
+  @Test
+  public void defaultsRutubeToDisabledWhenPropertyValueIsNull() {
+    var settings = new MediaSettings(
+      repository,
+      configCommandSender,
+      data()
+    );
+
+    settings.apply(config(List.of(property("rutubeEnabled", null))));
+
+    assertFalse(settings.getData().rutubeEnabled());
+  }
+
+  @Test
+  public void enablesRutubeWhenPropertyIsTrue() {
+    var settings = new MediaSettings(
+      repository,
+      configCommandSender,
+      data()
+    );
+
+    settings.apply(config(List.of(property("rutubeEnabled", Boolean.TRUE))));
+
+    assertTrue(settings.getData().rutubeEnabled());
+  }
+
+  @Test
+  public void createsNewSettingsWithRutubeDisabledByDefault() {
+    var dataRepository = mock(MediaSettingsDataRepository.class);
+    when(dataRepository.findByRecipientId(RECIPIENT_ID)).thenReturn(
+      Optional.empty()
+    );
+    var settingsRepository = new MediaSettingsRepository(
+      dataRepository,
+      configCommandSender
+    );
+
+    var settings = settingsRepository.getByRecipientId(RECIPIENT_ID);
+
+    assertFalse(settings.getData().rutubeEnabled());
+  }
+
   private ConfigCommand.PutKeyValue capturedCommand(String key) {
     var captor = ArgumentCaptor.forClass(ConfigCommand.PutKeyValue.class);
     verify(configCommandSender, atLeastOnce()).send(captor.capture());
@@ -107,6 +167,7 @@ public class MediaSettingsTest {
       60,
       12,
       0,
+      true,
       true,
       true,
       true,

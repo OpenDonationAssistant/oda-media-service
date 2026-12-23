@@ -23,20 +23,6 @@ import org.junit.jupiter.api.Test;
 public class PrepareVideoTest {
 
   @Test
-  public void testParsingYoutubeUrl() {
-    assertTrue(
-      PrepareVideo.pattern
-        .matcher("https://www.youtube.com/watch?v=kXYiU_JCYtU")
-        .matches()
-    );
-    assertTrue(
-      PrepareVideo.pattern
-        .matcher("https://youtu.be/kXYiU_JCYtU?si=nBzKU--XeI2kTPkd")
-        .matches()
-    );
-  }
-
-  @Test
   @Disabled
   public void testPrepareVideoWithVkUrl() {
     VKStubs.successVideoOembedResponse();

@@ -43,6 +43,7 @@ public class MediaSettingsRepository {
           true,
           true,
           true,
+          false,
           "",
           List.of()
         );

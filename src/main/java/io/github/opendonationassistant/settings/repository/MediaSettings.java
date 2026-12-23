@@ -96,6 +96,9 @@ public class MediaSettings {
       get(config, "vkvideoEnabled")
         .map(property -> (Boolean) property.value())
         .orElse(true),
+      get(config, "rutubeEnabled")
+        .map(property -> (Boolean) property.value())
+        .orElse(false),
       tooltip,
       get(config, "wordsBlacklist")
         .map(property -> (String) property.value())
